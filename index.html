@@ -16,7 +16,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 500px;
+            max-width: 550px;
             margin: auto;
             background: white;
             padding: 25px;
@@ -102,18 +102,18 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
-            font-size: 13px;
+            font-size: 12px;
         }
         table th {
             background: #013C5A;
             color: white;
-            padding: 12px;
+            padding: 10px;
             text-align: left;
             font-weight: 600;
         }
         table td {
             border: 1px solid #B3B7C1;
-            padding: 10px;
+            padding: 8px;
             color: #232323;
         }
         table tr:nth-child(even) {
@@ -124,7 +124,7 @@
             color: white;
             font-weight: bold;
             text-align: right;
-            font-size: 16px;
+            font-size: 14px;
         }
         .resultado-total td {
             border-color: #17A398;
@@ -143,7 +143,7 @@
 <body>
     <div class="container">
         <h2>Calculadora de Materiales: Muro de Bloques</h2>
-        <p>Utiliza esta herramienta para estimar cuántos bloques, pilares, cadenas, sobrecimientos y cuánta mezcla necesitas para construir un muro ciego estándar. Solo necesitas ingresar el largo del muro y la separación entre pilares.</p>
+        <p>Utiliza esta herramienta para estimar cuántos bloques, pilares, cadenas, sobrecimientos y hormigón necesitas para construir un muro ciego estándar. Solo ingresa el largo del muro y la separación entre pilares.</p>
         
         <div class="form-group">
             <label for="largo">Largo del muro (metros):</label>
@@ -165,9 +165,10 @@
             <b>Parámetros técnicos utilizados:</b>
             <ul>
                 <li><b>Bloques:</b> 19 × 39 × 14 cm</li>
-                <li><b>Pilares (vertical):</b> 15 × 15 × 3 m</li>
-                <li><b>Sobrecimientos (acostado):</b> 15 × 15 × largo del muro</li>
-                <li><b>Cadenas superiores:</b> 15 × 20 × 4,50 m</li>
+                <li><b>Pilares (vertical):</b> 15 × 15 × 3 m (estriado)</li>
+                <li><b>Sobrecimientos (acostado):</b> 20 × 15 × 4,50 m (estriado)</li>
+                <li><b>Cadena inferior:</b> 20 × 15 × 4,50 m (estriado)</li>
+                <li><b>Cadena superior:</b> 20 × 15 × 4,50 m (estriado)</li>
                 <li><b>Amarrado:</b> Alambre recocido #18</li>
             </ul>
         </div>
@@ -195,57 +196,74 @@
             let bloque_largo = 0.39;
             let bloque_alto = 0.19;
 
-            // Cálculos
+            // ===== BLOQUES =====
             let filas = Math.floor(altura / bloque_alto);
             let bloques_por_fila = Math.ceil(largo / bloque_largo);
             let bloques_total = filas * bloques_por_fila;
 
-            // Pilares
+            // ===== PILARES VERTICALES =====
             let cant_pilares = Math.ceil(largo / separacion) + 1;
-            let volumen_pilar = 0.15 * 0.15 * 3;
-            let volumen_pilares = cant_pilares * volumen_pilar;
+            let volumen_pilar_unitario = 0.15 * 0.15 * 3; // 15x15x3m en m³
+            let volumen_pilares_total = cant_pilares * volumen_pilar_unitario;
 
-            // Sobrecimientos
-            let volumen_sobrecimiento = largo * 0.15 * 0.15;
+            // ===== SOBRECIMIENTOS (acostado 20x15x4.50m) =====
+            // Se colocan debajo de los bloques, uno por cada intervalo
+            let cant_sobrecimientos = Math.ceil(largo / separacion);
+            let volumen_sobrecimiento_unitario = 0.20 * 0.15 * 4.50; // 20x15x4.5m en m³
+            let volumen_sobrecimientos_total = cant_sobrecimientos * volumen_sobrecimiento_unitario;
 
-            // Cadenas
-            let cant_cadenas = Math.ceil(largo / 4.5);
-            let volumen_cadena = 0.15 * 0.20 * 4.5;
-            let volumen_cadenas = cant_cadenas * volumen_cadena;
+            // ===== CADENAS (20x15x4.50m) =====
+            // Cadena inferior y superior (2 cadenas)
+            let cant_cadenas_por_tipo = Math.ceil(largo / 4.5);
+            let cant_cadenas_total = cant_cadenas_por_tipo * 2; // inferior + superior
+            let volumen_cadena_unitaria = 0.20 * 0.15 * 4.50; // 20x15x4.5m en m³
+            let volumen_cadenas_total = cant_cadenas_total * volumen_cadena_unitaria;
 
-            // Mortero
+            // ===== HORMIGÓN TOTAL =====
+            // Hormigón para pilares, sobrecimientos y cadenas
+            let volumen_hormigon = volumen_pilares_total + volumen_sobrecimientos_total + volumen_cadenas_total;
+
+            // ===== MORTERO PARA BLOQUES =====
             let mortero_por_bloque = 0.003;
             let volumen_mortero = bloques_total * mortero_por_bloque;
 
-            // Alambre
-            let alambre_total = (largo * 2) + (cant_pilares * 6) + (cant_cadenas * 6);
+            // ===== ALAMBRE RECOCIDO #18 =====
+            // Estimado: 0.5 kg por pilar, 0.6 kg por sobrecimiento, 0.6 kg por cadena
+            let alambre_pilares_kg = cant_pilares * 0.5;
+            let alambre_sobrecimientos_kg = cant_sobrecimientos * 0.6;
+            let alambre_cadenas_kg = cant_cadenas_total * 0.6;
+            let alambre_total_kg = alambre_pilares_kg + alambre_sobrecimientos_kg + alambre_cadenas_kg;
 
-            // Precios
-            let precio_bloque = 550;
-            let precio_pilar_m3 = 62000;
-            let precio_cadena_m3 = 62000;
-            let precio_sobrecimiento_m3 = 53000;
-            let precio_mortero_m3 = 41000;
-            let precio_alambre = 250;
+            // ===== PRECIOS =====
+            let precio_bloque = 750;
+            let precio_pilar = 10000;
+            let precio_cadena = 18000;
+            let precio_sobrecimiento = 18000;
+            let precio_hormigon = 80000;
+            let precio_mortero = 80000;
+            let precio_alambre = 4000; // por kg
 
+            // ===== TOTALES =====
             let total_bloques = bloques_total * precio_bloque;
-            let total_pilares = volumen_pilares * precio_pilar_m3;
-            let total_cadenas = volumen_cadenas * precio_cadena_m3;
-            let total_sobrecimiento = volumen_sobrecimiento * precio_sobrecimiento_m3;
-            let total_mortero = volumen_mortero * precio_mortero_m3;
-            let total_alambre = alambre_total * precio_alambre;
+            let total_pilares = cant_pilares * precio_pilar;
+            let total_sobrecimientos = cant_sobrecimientos * precio_sobrecimiento;
+            let total_cadenas = cant_cadenas_total * precio_cadena;
+            let total_hormigon = volumen_hormigon * precio_hormigon;
+            let total_mortero = volumen_mortero * precio_mortero;
+            let total_alambre = alambre_total_kg * precio_alambre;
 
-            let total_general = total_bloques + total_pilares + total_cadenas + total_sobrecimiento + total_mortero + total_alambre;
+            let total_general = total_bloques + total_pilares + total_sobrecimientos + total_cadenas + total_hormigon + total_mortero + total_alambre;
 
-            // Generar tabla
+            // ===== GENERAR TABLA =====
             let html = '<table>';
-            html += '<tr><th>Material</th><th>Cantidad</th><th>Precio Unit. (CLP)</th><th>Total (CLP)</th></tr>';
+            html += '<tr><th>Material</th><th>Cantidad</th><th>Precio Unit.</th><th>Total (CLP)</th></tr>';
             html += '<tr><td>Bloques 19×39×14 cm</td><td>' + bloques_total.toLocaleString() + '</td><td>$' + precio_bloque.toLocaleString() + '</td><td>$' + total_bloques.toLocaleString() + '</td></tr>';
-            html += '<tr><td>Pilares 15×15×3m</td><td>' + cant_pilares.toLocaleString() + ' (' + volumen_pilares.toFixed(2) + ' m³)</td><td>$' + precio_pilar_m3.toLocaleString() + '/m³</td><td>$' + total_pilares.toLocaleString() + '</td></tr>';
-            html += '<tr><td>Cadenas 15×20×4,5m</td><td>' + cant_cadenas.toLocaleString() + ' (' + volumen_cadenas.toFixed(2) + ' m³)</td><td>$' + precio_cadena_m3.toLocaleString() + '/m³</td><td>$' + total_cadenas.toLocaleString() + '</td></tr>';
-            html += '<tr><td>Sobrecimientos 15×15cm</td><td>' + volumen_sobrecimiento.toFixed(2) + ' m³</td><td>$' + precio_sobrecimiento_m3.toLocaleString() + '/m³</td><td>$' + total_sobrecimiento.toLocaleString() + '</td></tr>';
-            html += '<tr><td>Mortero para bloques</td><td>' + volumen_mortero.toFixed(2) + ' m³</td><td>$' + precio_mortero_m3.toLocaleString() + '/m³</td><td>$' + total_mortero.toLocaleString() + '</td></tr>';
-            html += '<tr><td>Alambre recocido #18</td><td>' + Math.ceil(alambre_total).toLocaleString() + ' m</td><td>$' + precio_alambre.toLocaleString() + '</td><td>$' + total_alambre.toLocaleString() + '</td></tr>';
+            html += '<tr><td>Pilares 15×15×3m</td><td>' + cant_pilares.toLocaleString() + '</td><td>$' + precio_pilar.toLocaleString() + '</td><td>$' + total_pilares.toLocaleString() + '</td></tr>';
+            html += '<tr><td>Sobrecimientos 20×15×4,5m</td><td>' + cant_sobrecimientos.toLocaleString() + '</td><td>$' + precio_sobrecimiento.toLocaleString() + '</td><td>$' + total_sobrecimientos.toLocaleString() + '</td></tr>';
+            html += '<tr><td>Cadenas 20×15×4,5m (inf+sup)</td><td>' + cant_cadenas_total.toLocaleString() + '</td><td>$' + precio_cadena.toLocaleString() + '</td><td>$' + total_cadenas.toLocaleString() + '</td></tr>';
+            html += '<tr><td>Hormigón (pilares+cadenas)</td><td>' + volumen_hormigon.toFixed(2) + ' m³</td><td>$' + precio_hormigon.toLocaleString() + '/m³</td><td>$' + total_hormigon.toLocaleString() + '</td></tr>';
+            html += '<tr><td>Mortero para bloques</td><td>' + volumen_mortero.toFixed(2) + ' m³</td><td>$' + precio_mortero.toLocaleString() + '/m³</td><td>$' + total_mortero.toLocaleString() + '</td></tr>';
+            html += '<tr><td>Alambre recocido #18</td><td>' + alambre_total_kg.toFixed(2) + ' kg</td><td>$' + precio_alambre.toLocaleString() + '/kg</td><td>$' + total_alambre.toLocaleString() + '</td></tr>';
             html += '<tr class="resultado-total"><td colspan="3">TOTAL MATERIALES:</td><td>$' + total_general.toLocaleString() + '</td></tr>';
             html += '</table>';
 
